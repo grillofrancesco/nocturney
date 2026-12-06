@@ -23,7 +23,7 @@ public class CameraController : MonoBehaviour{
         // se si supera una certa soglia vengono mostrate le speedLines
         // da cambiare con la velocità
 
-        playerVelocity = player.GetComponent<Rigidbody>().velocity;
+        playerVelocity = player.GetComponent<Rigidbody>().linearVelocity;
         if (playerVelocity.z > 60){
             speedLines.SetActive(true);
         }else{
