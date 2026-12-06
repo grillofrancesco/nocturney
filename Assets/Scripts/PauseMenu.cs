@@ -11,7 +11,8 @@ public class PauseMenu : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape)) { 
+        // P in aggiunta a Esc: nel browser Esc serve anche a uscire dallo schermo intero
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) {
         if (GameIsPaused) {
                 Resume();
             } else {

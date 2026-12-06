@@ -25,8 +25,16 @@ public class ShopManager : MonoBehaviour
         purchased = SaveManager.instance.purchased;
         equippedModel = SaveManager.instance.equippedModel;
         misticRaccolti = SaveManager.instance.misticNumber;
-        shopBox.localPosition = new Vector2(0,-Screen.height);
-        negativeBox.localPosition = new Vector2(0,-Screen.height);
+        shopBox.localPosition = new Vector2(0,-OffScreen());
+        negativeBox.localPosition = new Vector2(0,-OffScreen());
+    }
+
+    // Distanza (in unità del Canvas) per nascondere i dialog fuori schermo.
+    // Screen.height è in pixel: con Canvas Scaler e finestre piccole (es. nel browser) non bastava.
+    float OffScreen(){
+        Canvas canvas = shopBox.GetComponentInParent<Canvas>();
+        float altezzaCanvas = canvas != null ? ((RectTransform)canvas.rootCanvas.transform).rect.height : Screen.height;
+        return altezzaCanvas * 1.5f;
     }
 
     public void UpdateCounterMistic(){
@@ -152,8 +160,8 @@ public class ShopManager : MonoBehaviour
     }
     public void CloseDialog(Transform box){
         if (box == notPaidBox){     // Torna in alto
-            box.LeanMoveLocalY(Screen.height,1.2f).setEaseInCubic().delay = 0.12f;
+            box.LeanMoveLocalY(OffScreen(),1.2f).setEaseInCubic().delay = 0.12f;
         }else
-            box.LeanMoveLocalY(-Screen.height/2,.8f).setEaseInCubic(); 
+            box.LeanMoveLocalY(-OffScreen(),.8f).setEaseInCubic(); 
     }
 }

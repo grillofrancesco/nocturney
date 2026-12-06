@@ -1,11 +1,16 @@
 using UnityEngine;
 using System;
+#if !UNITY_WEBGL
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
+#endif
 
 public class SaveManager : MonoBehaviour
 {
     public static SaveManager instance{get; private set;}
+
+    // Chiave PlayerPrefs (nel browser finisce in IndexedDB)
+    const string SaveKey = "progress";
 
     // What I will save:
     public int level;
@@ -15,46 +20,70 @@ public class SaveManager : MonoBehaviour
     public int equippedModel;
     public int purchased;
     // Array di morti per livello;
-    
+
     private void Awake(){
         if (instance != null && instance != this){
             Destroy(gameObject);
-        }else {instance = this;}
+            return;
+        }
+        instance = this;
 
         DontDestroyOnLoad(gameObject);
         Load();
     }
 
     public void Load(){
-        if (File.Exists(Application.persistentDataPath+"/progress.mstc")){
-            BinaryFormatter bf = new BinaryFormatter();
-            FileStream file = File.Open(Application.persistentDataPath+"/progress.mstc", FileMode.Open);
-            PlayerData_Storage data = (PlayerData_Storage)bf.Deserialize(file);
+        PlayerData_Storage data = null;
 
-            level = data.level;
-            misticNumber = data.misticNumber;
-            deaths = data.deaths;
-            currentDeaths = data.currentDeaths;
-            purchased = data.purchased;
-            equippedModel = data.equippedModel;
+        if (PlayerPrefs.HasKey(SaveKey)){
+            data = JsonUtility.FromJson<PlayerData_Storage>(PlayerPrefs.GetString(SaveKey));
         }
+#if !UNITY_WEBGL
+        else {
+            data = LoadLegacyFile();
+        }
+#endif
+        if (data == null) return;
+
+        level = data.level;
+        misticNumber = data.misticNumber;
+        deaths = data.deaths;
+        currentDeaths = data.currentDeaths;
+        purchased = data.purchased;
+        equippedModel = data.equippedModel;
     }
 
     public void Save(){
-        BinaryFormatter bf = new BinaryFormatter();
-        FileStream file = File.Create(Application.persistentDataPath+"/progress.mstc");
         PlayerData_Storage data = new PlayerData_Storage();
 
         data.level = level;
-        data.misticNumber = misticNumber; 
+        data.misticNumber = misticNumber;
         data.deaths = deaths;
         data.currentDeaths = currentDeaths;
         data.purchased = purchased;
         data.equippedModel = equippedModel;
 
-        bf.Serialize(file,data);
-        file.Close();
+        PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
+        PlayerPrefs.Save();     // Nel browser scrive subito su IndexedDB
     }
+
+#if !UNITY_WEBGL
+    // Vecchi salvataggi desktop (progress.mstc): letti una volta, poi si usa PlayerPrefs
+    PlayerData_Storage LoadLegacyFile(){
+        string path = Application.persistentDataPath + "/progress.mstc";
+        if (!File.Exists(path)) return null;
+        try {
+            using (FileStream file = File.Open(path, FileMode.Open)){
+#pragma warning disable SYSLIB0011, CS0618
+                return (PlayerData_Storage)new BinaryFormatter().Deserialize(file);
+#pragma warning restore SYSLIB0011, CS0618
+            }
+        } catch (Exception e){
+            Debug.LogWarning("Impossibile leggere il vecchio salvataggio: " + e.Message);
+            return null;
+        }
+    }
+#endif
 }
 [Serializable]
 class PlayerData_Storage{
