@@ -45,8 +45,8 @@ public static class ComboWebBuild
 
     static void ApplySettings()
     {
-        // Template "Default" -> su Combo scegliere "Unity standard template, game only"
-        PlayerSettings.WebGL.template = "APPLICATION:Default";
+        // Template Assets/WebGLTemplates/Combo: solo il gioco, a tutta finestra -> su Combo scegliere "HTML / Godot / custom template"
+        PlayerSettings.WebGL.template = "PROJECT:Combo";
         PlayerSettings.defaultWebScreenWidth = Width;
         PlayerSettings.defaultWebScreenHeight = Height;
 

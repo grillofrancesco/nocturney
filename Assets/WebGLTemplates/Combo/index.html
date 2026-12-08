@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: {{{ BACKGROUND_COLOR }}}; }
+      #unity-canvas { display: block; width: 100%; height: 100%; outline: none; background: {{{ BACKGROUND_COLOR }}}; }
+      #loading { position: absolute; left: 50%; top: 50%; width: 40%; max-width: 320px; transform: translate(-50%, -50%); }
+      #progress { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+      #progress-fill { width: 0; height: 100%; background: #ffc75f; transition: width 0.2s; }
+      #error { display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 80%;
+               color: #fff; font: 14px sans-serif; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <!-- Template per Combo: il canvas riempie tutta la finestra, niente barre Unity né pulsante schermo intero -->
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading"><div id="progress"><div id="progress-fill"></div></div></div>
+    <div id="error"></div>
+    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+    <script>
+      var canvas = document.getElementById("unity-canvas");
+      createUnityInstance(canvas, {
+        arguments: [],
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      }, function (progress) {
+        document.getElementById("progress-fill").style.width = (100 * progress) + "%";
+      }).then(function () {
+        document.getElementById("loading").style.display = "none";
+        canvas.focus();
+      }).catch(function (message) {
+        document.getElementById("loading").style.display = "none";
+        var error = document.getElementById("error");
+        error.textContent = message;
+        error.style.display = "block";
+      });
+    </script>
+  </body>
+</html>
